@@ -6,8 +6,8 @@ Beta: Male and Female Businesswear capsules only.
 
 
 ## Features
-- **3-phase program:** Wardrobe Builder, Analyst, and Stylist
-- **4 outputs:** Catalog, Outfit Log, Go-To, and Feedback
+- **3-Phase Program:** Wardrobe Builder, Analyst, and Stylist
+- **4 Outputs:** Catalog, Outfit Log, Go-To, and Feedback
 - **Available:** Men's and Women's Businesswear capsules
 - **In progress:** Men's and Women's Activewear and Casualwear
 
