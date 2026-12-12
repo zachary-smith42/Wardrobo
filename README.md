@@ -1,5 +1,5 @@
 # Wardrobo 
-## Wardrobo- the wardrobe robot.
+## Wardrobo: the wardrobe robot.
 Python wardrobe management app: catalog a capsule wardrobe, record outfits, analyze utilization, and get outfit suggestions. 
 
 Beta: Male and Female Businesswear capsules only. 
