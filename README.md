@@ -2,7 +2,7 @@
 ## Wardrobo: the wardrobe robot.
 Python wardrobe management app: catalog a capsule wardrobe, record outfits, analyze utilization, and get outfit suggestions. 
 
-**Try it live:** https://your-app-link.streamlit.app
+**Try it live:** https://wardrobo.streamlit.app
 
 Beta: Male and Female Businesswear capsules only. 
 
