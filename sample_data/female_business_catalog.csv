@@ -1,0 +1,33 @@
+﻿Item_Category,Item_ID,Item_Type,Item_Color,Item_Pattern,Item_Brand
+Top,dp01,Dress Top,White,Solid,Ann Taylor
+Top,dp02,Dress Top,Light Blue,Solid,Ann Taylor
+Top,dp03,Dress Top,Pink,Solid,Ann Taylor
+Top,dp04,Dress Top,Cream,Solid,Ann Taylor
+Top,bl01,Blouse,White,Solid,Banana
+Top,bl02,Blouse,Lavender,Solid,Banana
+Top,bl03,Blouse,Navy Blue,Striped,Banana
+Top,bl04,Blouse,Green,Solid,Banana
+Top,sw01,Sweater,Grey,Solid,Uniqlo
+Top,sw02,Sweater,Cream,Solid,Uniqlo
+Top,sc01,Sport Coat,Navy Blue,Solid,Theory
+Top,sj01,Suit Jacket,Navy Blue,Solid,Theory
+Top,sj02,Suit Jacket,Black,Solid,Theory
+Bottom,dt01,Dress Trousers,Grey,Solid,Loft
+Bottom,dt02,Dress Trousers,Tan,Solid,Loft
+Bottom,dt03,Dress Trousers,Black,Solid,Loft
+Bottom,dt04,Dress Trousers,Navy Blue,Solid,Loft
+Bottom,sk01,Skirt,Black,Solid,Loft
+Bottom,sk02,Skirt,Grey,Checked,Loft
+Bottom,st01,Suit Trousers,Navy Blue,Solid,Theory
+Bottom,st02,Suit Trousers,Black,Solid,Theory
+Belt,be01,Belt,Brown,Solid,Fossil
+Belt,be02,Belt,Black,Solid,Fossil
+Socks,do01,Dress Socks,Navy Blue,Solid,Bombas
+Socks,do02,Dress Socks,Grey,Solid,Bombas
+Socks,do03,Dress Socks,Tan,Solid,Bombas
+Socks,do04,Dress Socks,Black,Solid,Bombas
+Socks,do05,Dress Socks,White,Solid,Bombas
+Shoes,dh01,Dress Shoes,Brown,Solid,Clarks
+Shoes,dh02,Dress Shoes,Black,Solid,Clarks
+Accessory,sa01,Scarf,Pink,Solid,Echo
+Accessory,sa02,Scarf,Multi-colored,Other,Echo
