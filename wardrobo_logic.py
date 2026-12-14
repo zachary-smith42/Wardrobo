@@ -226,3 +226,24 @@ def generate_outfits(catalog, wears, number):
             previous_bottom = outfit["Bottom"]
     
     return outfits
+
+
+#Capsule Functions
+#FUNCTION - AVAILABLE CAPSULES
+def available_capsules():
+    """Return the names of capsules that are built and ready to use."""
+    available = []
+    for capsule, file_base in CAPSULES.items():
+        if file_base is not None:
+            available.append(capsule)
+    return available
+
+
+#FUNCTION - COMING SOON CAPSULES
+def coming_soon_capsules():
+    """Return the names of capsules that are not built yet."""
+    coming_soon = []
+    for capsule, file_base in CAPSULES.items():
+        if file_base is None:
+            coming_soon.append(capsule)
+    return coming_soon
