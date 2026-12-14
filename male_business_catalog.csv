@@ -1,0 +1,33 @@
+﻿Item_Category,Item_ID,Item_Type,Item_Color,Item_Pattern,Item_Brand
+Top,ds01,Dress Shirt,White,Solid,Brooks
+Top,ds02,Dress Shirt,Light Blue,Solid,Brooks
+Top,ds03,Dress Shirt,Pink,Solid,Tyrwhitt
+Top,ds04,Dress Shirt,White,Striped,Tyrwhitt
+Top,os01,Oxford Shirt,White,Solid,J.Crew
+Top,os02,Oxford Shirt,Light Blue,Checked,J.Crew
+Top,os03,Oxford Shirt,Blue,Striped,Gap
+Top,os04,Oxford Shirt,Lavender,Solid,Gap
+Top,sw01,Sweater,Navy Blue,Solid,Uniqlo
+Top,sw02,Sweater,Grey,Solid,Uniqlo
+Top,sc01,Sport Coat,Charcoal Grey,Solid,Suitsupply
+Top,sj01,Suit Jacket,Navy Blue,Solid,Suitsupply
+Top,sj02,Suit Jacket,Charcoal Grey,Solid,Suitsupply
+Bottom,dt01,Dress Trousers,Grey,Solid,Bonobos
+Bottom,dt02,Dress Trousers,Tan,Solid,Bonobos
+Bottom,dt03,Dress Trousers,Black,Solid,Bonobos
+Bottom,ch01,Chinos,Navy Blue,Solid,Dockers
+Bottom,ch02,Chinos,Olive Green,Solid,Dockers
+Bottom,ch03,Chinos,Tan,Solid,Dockers
+Bottom,st01,Suit Trousers,Navy Blue,Solid,Suitsupply
+Bottom,st02,Suit Trousers,Charcoal Grey,Solid,Suitsupply
+Belt,be01,Belt,Brown,Solid,Fossil
+Belt,be02,Belt,Black,Solid,Fossil
+Socks,do01,Dress Socks,Navy Blue,Solid,Bombas
+Socks,do02,Dress Socks,Grey,Solid,Bombas
+Socks,do03,Dress Socks,Tan,Solid,Bombas
+Socks,do04,Dress Socks,Black,Solid,Bombas
+Socks,do05,Dress Socks,Maroon,Checked,Bombas
+Shoes,dh01,Dress Shoes,Brown,Solid,Clarks
+Shoes,dh02,Dress Shoes,Black,Solid,Clarks
+Accessory,ne01,Necktie,Maroon,Striped,Tie Bar
+Accessory,ne02,Necktie,Navy Blue,Solid,Tie Bar
