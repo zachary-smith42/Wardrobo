@@ -26,6 +26,14 @@ with builder_tab:
     capsule_name = st.selectbox("Choose a capsule", available_capsules())
     base = CAPSULES[capsule_name]
     capsule = load_csv(base + "_capsule.csv")
+    catalog_key = base + "_catalog"
+    catalog_file = "sample_data/" + catalog_key + ".csv"
+
+    if catalog_key not in st.session_state:
+        st.session_state[catalog_key] = load_csv(catalog_file)
+
+    st.subheader("Your catalog")
+    st.dataframe(st.session_state[catalog_key], hide_index=True)
 
     if capsule:
         st.dataframe(capsule, hide_index=True)
