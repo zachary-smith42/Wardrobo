@@ -7,34 +7,64 @@ import csv
 
 
 #ATTRIBUTES, CONSTANTS, AND NAMING CONVENTIONS
-COLORS = ["Red", "Pink", "Maroon", "Orange", "Yellow", "Green", "Olive Green", "Dark Green", "Blue", "Light Blue",
-          "Navy Blue", "Violet", "Lavender", "Brown", "Tan", "Dark Tan", "Cream", "White", "Grey", "Charcoal Grey",
-          "Black", "Multi-colored"]
+COLUMNS = ["Item_Attire", "Item_Category", "Item_ID", "Item_Type", "Item_Color", "Item_Pattern", "Item_Brand"]
 
-PATTERNS = ["Solid", "Striped", "Checked", "Other"]                                              
+ITEM_ATTIRES = ["Active", "Business", "Casual", "Lounge", "Formal"]
 
-CAPSULES = {"Male Businesswear": "male_business",                                                             
-            "Female Businesswear": "female_business",                                                         
-            "Male Activewear": None,                                                                          
-            "Female Activewear": None,                                                                        
-            "Male Casualwear": None,                                                                          
-            "Female Casualwear": None}                                                                        
+ITEM_CATEGORIES = ["Top", "Bottom", "Dress", "Coat", "Belt", "Socks", "Shoes", "Accessory", "Hat"]
 
-CATEGORIES = ["Top", "Bottom", "Belt", "Socks", "Shoes", "Accessory"]
+ITEM_TYPES = {"Top": ["Dress Shirt", "Oxford Shirt", "Polo", "T-Shirt", "Henley", "Tank Top", "Blouse",
+                      "Dress Top", "Camisole", "Sweater", "Cardigan", "Hoodie", "Quarter-Zip", "Sport Coat",
+                      "Suit Jacket", "Blazer", "Vest"],
+              "Bottom": ["Suit Trousers", "Dress Trousers", "Chinos", "Jeans", "Shorts",
+                         "Skirt", "Leggings", "Joggers", "Athletic Shorts"],
+              "Dress": ["Dress", "Sheath Dress", "Wrap Dress", "Jumpsuit"],
+              "Coat": ["Overcoat", "Trench Coat", "Rain Jacket", "Puffer", "Denim Jacket", "Fleece"],
+              "Belt": ["Dress Belt", "Casual Belt"],
+              "Socks": ["Dress Socks", "Athletic Socks", "No-Show Socks", "Tights"],
+              "Shoes": ["Dress Shoes", "Loafers", "Boots", "Sneakers", "Running Shoes",
+                        "Heels", "Flats", "Sandals"],
+              "Accessory": ["Necktie", "Bow Tie", "Scarf", "Watch", "Jewelry", "Bag"],
+              "Hat": ["Cap", "Beanie", "Sun Hat"]}
 
-COLUMNS = ["Item_ID", "Item_Type", "Item_Color", "Item_Pattern", "Item_Brand"]
+ITEM_COLORS = ["White", "Black", "Grey", "Navy Blue", "Blue", "Red", "Burgundy", "Maroon", "Pink", "Coral",
+               "Orange", "Yellow", "Mustard", "Gold", "Green", "Olive Green", "Dark Green", "Mint", "Teal",
+               "Light Blue", "Violet", "Purple", "Lavender", "Brown", "Dark Tan", "Tan", "Khaki", "Beige", 
+               "Cream", "Charcoal Grey", "Silver", "Multi-colored"]
+
+ITEM_PATTERNS = ["Solid", "Striped", "Pinstripe", "Checked", "Plaid", "Polka Dot", "Floral", "Chaotic",
+                 "Graphic", "Other"]                                             
+
+CAPSULES = {"Male Business": "male_business",                                                             
+            "Female Business": "female_business",
+            "Male Active": None,                                                                          
+            "Female Active": None,                                                                        
+            "Male Casual": None,                                                                          
+            "Female Casual": None,
+            "Male Lounge": None,
+            "Female Lounge": None,
+            "Male Formal": None,
+            "Female Formal": None}                                                                        
 
 
 #PHASE 3 CONSTANTS, THRESHOLDS, AND RULES
-NEUTRALS = ["White","Cream","Grey","Charcoal Grey","Black","Navy Blue","Light Blue","Tan","Dark Tan","Brown"]
+NEUTRALS = ["White","Cream","Grey","Charcoal Grey","Black","Navy Blue","Light Blue","Tan","Dark Tan","Brown",
+            "Khaki", "Beige"]
 
-BASE_TOPS = ["Dress Shirt","Oxford Shirt","Dress Top","Blouse","Sweater"]
+BASE_TOPS = ["Dress Shirt", "Oxford Shirt", "Polo", "T-Shirt", "Henley", "Tank Top",
+             "Blouse", "Dress Top", "Camisole", "Sweater"]
 
-LAYER_TOPS = ["Sweater","Sport Coat","Suit Jacket"]
+LAYER_TOPS = ["Sweater", "Cardigan", "Hoodie", "Quarter-Zip", "Sport Coat",
+              "Suit Jacket", "Blazer", "Vest"]
 
-CLASHING_ITEMS = [("Suit Jacket", "Dress Trousers"),("Suit Jacket", "Chinos"),("Sport Coat", "Suit Trousers"),("Suit Jacket", "Skirt"),("Sweater", "Sweater")]
+CLASHING_ITEMS = [("Suit Jacket", "Dress Trousers"),("Suit Jacket", "Chinos"),("Sport Coat", "Suit Trousers"),
+                  ("Suit Jacket", "Skirt"),("Sweater", "Sweater"),("Suit Jacket", "Jeans"),("Suit Jacket", "Shorts"),
+                  ("Blazer", "Athletic Shorts"),("Hoodie", "Suit Trousers"),("Tank Top", "Suit Jacket"),
+                  ("Sport Coat", "Joggers")]
 
 CLASHING_COLORS = [("Brown","Black"),("Cream","Yellow")]
+
+BASICS = {"Business": {"Top": 4, "Bottom": 2, "Belt": 1, "Socks": 3, "Shoes": 1}}
 
 GOTO_COLUMNS = ["goto_no","Top","Top2","Bottom","Belt",
                 "Socks","Shoes","Accessory"]
@@ -44,6 +74,32 @@ FEEDBACK_COLUMNS = ["goto_no","Approved","Comment"]
 TOP_MINIMUM = 3
 
 ACCESSORY_MINIMUM = 3
+
+
+#PHASE 4 CONSTANTS
+#WARDROBO+ (TAILOR) CONSTANTS
+TAILOR_COLUMNS = ["Item_ID", "Size_System", "Item_Size", "Item_Fit", "Fit_Feel",
+                  "Wash_Method", "Dry_Method", "Wears_Per_Wash", "Wears_Since_Wash",
+                  "Laundry_Status", "Last_Washed", "Purchase_Price", "Item_Condition"]
+
+SIZE_SYSTEMS = ["Letter", "Numeric", "Waist/Inseam", "Neck/Sleeve", "Shoe (US)", "Shoe (EU)", "One Size"]
+
+LETTER_SIZES = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"]
+
+FITS = ["Slim", "Tailored", "Regular", "Relaxed", "Oversized"]
+
+FIT_FEELS = ["Too Small", "Snug", "Just Right", "Loose", "Too Big"]
+
+WASH_METHODS = ["Machine Cold", "Machine Warm", "Machine Hot", "Hand Wash", "Dry Clean Only", "Spot Clean"]
+
+DRY_METHODS = ["Tumble Low", "Tumble Medium", "Hang Dry", "Lay Flat", "Do Not Dry"]
+
+LAUNDRY_STATUSES = ["Clean", "Worn", "In Hamper", "Washing", "At Cleaner"]
+
+ITEM_CONDITIONS = ["New", "Good", "Worn", "Needs Repair", "Retire"]
+
+WEARS_PER_WASH = {"Top": 1, "Bottom": 3, "Dress": 1, "Coat": None, "Belt": None,
+                  "Socks": 1, "Shoes": None, "Accessory": None, "Hat": None}
 
 #FUNCTIONS
 
@@ -71,6 +127,22 @@ def write_csv(filename, rows, columns, mode):
             writer.writeheader()                                                                               
         for row in rows:                                                                                       
             writer.writerow(row)                                                                                
+
+
+#FUNCTION - DEFINE NEXT ID
+def next_item_id(catalog, category):
+    """define Item_ID for user editting."""
+    prefix = category[:3].lower()
+    highest = 0
+    for row in catalog:
+        if row["Item_ID"].startswith(prefix):
+            digits = row["Item_ID"][3:]
+            if digits.isdigit():
+                number = int(digits)
+                if number > highest:
+                    highest = number
+    return f"{prefix}{highest + 1:02d}"
+            
 
 
 #FUNCTION - COUNT WEARS
@@ -247,3 +319,19 @@ def coming_soon_capsules():
         if file_base is None:
             coming_soon.append(capsule)
     return coming_soon
+
+
+#FUNCTION - MISSING BASICS
+def missing_basics(catalog, attire):
+    """Return how many more items each category needs to meet the attire's basics."""
+    counts = {}
+    for row in catalog:
+        if row["Item_Attire"] == attire:
+            counts[row["Item_Category"]] = counts.get(row["Item_Category"], 0) + 1
+
+    missing = {}
+    for category, minimum in BASICS[attire].items():
+        have = counts.get(category, 0)
+        if have < minimum:
+            missing[category] = minimum - have
+    return missing
