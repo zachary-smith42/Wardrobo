@@ -52,7 +52,7 @@ def save_edits(catalog_key, editor_key):
     st.session_state[catalog_key + "_version"] += 1
 
 
-st.title("*Wardrobo*")
+st.title("Wardrobo")
 st.subheader("*your personal Wardrobe Robot*")
 st.markdown("...designed to help you to catalog, analyze, curate, and optimize your wardrobe.")
 
@@ -133,6 +133,9 @@ with builder_tab:
                     st.write("Add "+ str(count) + " more " + category + "(s)")
 
     st.caption("Coming soon: " + ", ".join(coming_soon_capsules()))
+
+    st.markdown("\n\n\n")
+    st.markdown("Return to top and advance to the Wardrobe Analyst tab...")
 
 
 #ANALYST TAB
@@ -280,13 +283,20 @@ with analyst_tab:
             word = "wears"
         st.write(descriptions.get(item_id, item_id) + " (" + str(wears[item_id]) + " " + word + ")")
 
+    st.subheader("\n")
+    st.subheader("Phase Summary")
+    st.markdown("Based on your outfit history, INSERT PLUG/PLAY SENTENCE")
+    st.subheader("\n")
+    st.markdown("Return to top and advance to the Wardrobe Stylist tab...")
+
 #STYLIST TAB
 with stylist_tab:
-    st.markdown("<h3 style='text-align: center;'>Wardrobe Stylist</h3>", unsafe_allow_html=True)
-    st.info("Coming soon")
+    st.header("Wardrobe Stylist")
+
+    number = st.slider("How many outfits?", 1, 7, 3)
 
 
 #TAILOR TAB
 with tailor_tab:
-    st.markdown("<h3 style='text-align: center;'>Wardrobe Tailor</h3>", unsafe_allow_html=True)
+    st.header("Wardrobe Tailor")
     st.info("Coming soon")

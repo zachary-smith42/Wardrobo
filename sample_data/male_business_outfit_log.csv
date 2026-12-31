@@ -1,11 +1,31 @@
 ﻿Outfit_No,Date,Top,Top2,Bottom,Belt,Socks,Shoes,Accessory,Comment
-1,12/16/2027,ds01,,dt01,be01,do02,dh01,ne01,bday
-2,12/17/2027,ds02,sw01,ch03,be01,do03,dh01,,school
-3,12/18/2027,os01,,ch01,be01,do01,dh01,,
-4,12/19/2027,ds01,sc01,dt02,be01,do03,dh01,ne01,
-5,12/20/2027,ds02,,dt03,be02,do04,dh02,ne02,school
-6,12/21/2027,ds01,,ch01,be01,do01,dh01,,
-7,12/22/2027,os01,sw02,dt01,be02,do02,dh02,,date
-8,12/23/2027,ds03,,dt01,be02,do02,dh02,ne02,
-9,12/24/2027,ds02,,dt02,be01,do03,dh01,ne01,
-10,12/25/2027,ds01,sj01,st01,be02,do01,dh02,ne02,christmas
+1,12/01/2026,ds01,,st02,be02,do05,dh02,ne02,
+2,12/02/2026,os04,sj01,st01,be01,do02,dh01,,team lunch
+3,12/03/2026,ds04,sw02,dt02,be01,do01,dh01,,
+4,12/04/2026,os02,sw01,ch02,be01,do03,dh01,ne02,
+5,12/05/2026,os04,,ch03,be02,do01,dh02,ne02,team lunch
+6,12/06/2026,os01,,st02,be01,do03,dh01,ne01,
+7,12/07/2026,os03,,dt01,be01,do03,dh01,ne02,
+8,12/08/2026,os04,,st02,be02,do04,dh02,,
+9,12/09/2026,ds01,,st01,be02,do03,dh02,ne02,
+10,12/10/2026,os02,,dt02,be01,do01,dh01,ne01,
+11,12/11/2026,ds02,,st02,be01,do02,dh01,ne01,team lunch
+12,12/12/2026,ds02,,ch02,be01,do01,dh01,,client meeting
+13,12/13/2026,ds03,sw01,dt02,be01,do02,dh01,,networking event
+14,12/14/2026,ds04,sc01,ch03,be01,do01,dh01,ne02,board meeting
+15,12/15/2026,ds04,sc01,dt01,be01,do02,dh01,ne01,
+16,12/16/2026,ds01,sw02,dt03,be02,do02,dh02,ne02,
+17,12/17/2026,os02,,dt01,be02,do05,dh02,,
+18,12/18/2026,os03,,ch03,be02,do01,dh02,ne02,
+19,12/19/2026,os03,,dt02,be01,do02,dh01,,
+20,12/20/2026,os01,,st01,be01,do05,dh01,,team lunch
+21,12/21/2026,ds03,sj02,st02,be02,do02,dh02,ne02,networking event
+22,12/22/2026,os02,sw02,st01,be01,do05,dh01,ne02,
+23,12/23/2026,ds01,sw02,ch02,be01,do02,dh01,ne02,presentation
+24,12/24/2026,os03,,st02,be01,do02,dh01,ne02,client meeting
+25,12/25/2026,ds03,,st01,be01,do01,dh01,ne02,office day
+26,12/26/2026,ds02,sw02,dt01,be02,do01,dh02,,interview
+27,12/27/2026,os01,sw01,dt03,be02,do02,dh02,ne01,
+28,12/28/2026,ds02,,ch03,be02,do05,dh02,ne02,
+29,12/29/2026,os04,sc01,ch01,be02,do02,dh02,ne02,conference
+30,12/30/2026,os01,,dt03,be02,do03,dh02,ne02,interview
