@@ -7,7 +7,11 @@ import csv
 
 
 #ATTRIBUTES, CONSTANTS, AND NAMING CONVENTIONS
-COLUMNS = ["Item_Attire", "Item_Category", "Item_ID", "Item_Type", "Item_Color", "Item_Pattern", "Item_Brand"]
+COLUMNS = ["Item_Attire", "Item_ID", "Item_Category", "Item_Type", "Item_Color", "Item_Pattern", "Item_Brand"]
+
+LOG_COLUMNS = ["Outfit_No","Date", "Top", "Top2", "Bottom", "Belt", "Socks", "Shoes", "Accessory","Comment"]
+
+SLOTS = ["Top", "Top2", "Bottom", "Belt", "Socks", "Shoes", "Accessory"]
 
 ITEM_ATTIRES = ["Active", "Business", "Casual", "Lounge", "Formal"]
 
@@ -152,7 +156,7 @@ def count_wears(outfit_log):
 
     for outfit in outfit_log:
         for outfit_comp, item_id in outfit.items():
-            if outfit_comp != "outfit_no" and item_id != "":
+            if outfit_comp in SLOTS and item_id != "":
                 wears[item_id] = wears.get(item_id, 0) + 1
     
     return wears
@@ -335,3 +339,7 @@ def missing_basics(catalog, attire):
         if have < minimum:
             missing[category] = minimum - have
     return missing
+
+test_log = [{"Outfit_No": "1", "Date": "12/16/2026", "Top": "ds01", "Top2": "", "Bottom": "dt01", "Comment": "bday"},
+            {"Outfit_No": "2", "Date": "12/17/2026", "Top": "ds01", "Top2": "sw01", "Bottom": "ch03", "Comment": ""}]
+print(count_wears(test_log))

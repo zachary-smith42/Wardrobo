@@ -3,10 +3,12 @@
 
 
 #IMPORTS
+from operator import add
+
 import streamlit as st
 import pandas as pd
 
-from wardrobo_logic import BASICS, CAPSULES, COLUMNS, ITEM_ATTIRES, ITEM_CATEGORIES, ITEM_COLORS, ITEM_PATTERNS, ITEM_TYPES, available_capsules, coming_soon_capsules, load_csv, next_item_id, missing_basics 
+from wardrobo_logic import BASICS, CAPSULES, COLUMNS, LOG_COLUMNS, SLOTS, ITEM_ATTIRES, ITEM_CATEGORIES, ITEM_COLORS, ITEM_PATTERNS, ITEM_TYPES, available_capsules, coming_soon_capsules, load_csv, next_item_id, missing_basics, count_wears
 
 
 #PAGE SETUP
@@ -17,6 +19,10 @@ st.markdown("""
 h1, h2, h3 { text-align: center; }
 [data-testid="stMarkdown"] p { text-align: center; }
 .stTabs [role="tablist"] { justify-content: center; }
+[data-testid="stMetric"] { text-align: center; }
+[data-testid="stMetricLabel"], [data-testid="stMetricValue"] { display: flex; justify-content: center; }
+[data-testid="stMetricLabel"] p { font-size: 1.6rem; }
+[data-testid="stMetricValue"] { font-size: 1.2rem; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -46,24 +52,24 @@ def save_edits(catalog_key, editor_key):
     st.session_state[catalog_key + "_version"] += 1
 
 
-st.title("Wardrobo")
-st.markdown("Your personal Wardrobe Robot,\n\ndesigned to help you to catalog, analyze, curate, and optimize your wardrobe.")
+st.title("*Wardrobo*")
+st.subheader("*your personal Wardrobe Robot*")
+st.markdown("...designed to help you to catalog, analyze, curate, and optimize your wardrobe.")
 
 builder_tab, analyst_tab, stylist_tab, tailor_tab = st.tabs(["Builder", "Analyst", "Stylist", "Tailor"])
 
 #BUILDER TAB
-
-#ADD BRAND AUTO-FILL HERE                    HERE                          HERE                           HERE                        HERE
-
 with builder_tab:
     st.header("Wardrobe Builder")
     st.markdown("A capsule is a collection of versatile clothing items "
              "that can be easily mixed and matched to create a variety of outfits. To establish your catalog," 
              " enter your current items, or choose a template to fill.", unsafe_allow_html=True)
-
-    capsule_name = st.selectbox("Choose a capsule", ["Custom"] + available_capsules())
-
-    st.header("Catalog your wardrobe")
+    
+    left, middle, right = st.columns([1, 1, 1])
+    with middle:
+        capsule_name = st.selectbox("Choose a capsule", ["Custom"] + available_capsules())
+    st.subheader("Catalog")
+    st.markdown("Add your items to the catalog below. You can add, edit, or delete rows as needed.")
 
     if capsule_name in CAPSULES:
         base = CAPSULES[capsule_name]
@@ -87,11 +93,11 @@ with builder_tab:
     catalog_columns = {"Item_Attire":   st.column_config.SelectboxColumn(label="Attire", options=ITEM_ATTIRES),
                        "Item_Category": st.column_config.SelectboxColumn(label="Category", options=ITEM_CATEGORIES, 
                                                                          required=True),
-                       "Item_ID":       st.column_config.TextColumn(label="ID", disabled=True, alignment="center"),
+                       "Item_ID":       st.column_config.TextColumn(label="ID", disabled=True),
                        "Item_Type":     st.column_config.SelectboxColumn(label="Type", options=all_types),
                        "Item_Color":    st.column_config.SelectboxColumn(label="Color", options=ITEM_COLORS),
                        "Item_Pattern":  st.column_config.SelectboxColumn(label="Pattern", options=ITEM_PATTERNS),
-                       "Item_Brand":    st.column_config.TextColumn(max_chars=16, alignment="center")}
+                       "Item_Brand":    st.column_config.TextColumn(max_chars=16)}
 
     editor_key = catalog_key + "_editor_" + str(st.session_state[catalog_key + "_version"])
 
@@ -99,7 +105,7 @@ with builder_tab:
                    column_config=catalog_columns, key=editor_key,
                    on_change=save_edits, args=(catalog_key, editor_key))
 
-    details_columns = ["Item_Attire", "Item_Category", "Item_ID", "Item_Type", "Item_Color", "Item_Pattern"]
+    details_columns = ["Item_Attire", "Item_ID", "Item_Category", "Item_Type", "Item_Color", "Item_Pattern"]
     catalog = st.session_state[catalog_key]
     incomplete = []
     for i in catalog.index[:-1]:
@@ -131,7 +137,8 @@ with builder_tab:
 
 #ANALYST TAB
 with analyst_tab:
-    st.markdown("<h3 style='text-align: center;'>Wardrobe Analyst</h3>", unsafe_allow_html=True)
+    st.header("Wardrobe Analyst")
+    st.markdown("Analyze your wardrobe and track your outfits over time.", unsafe_allow_html=True)
 
     category_order = {}
     position = 0
@@ -144,9 +151,134 @@ with analyst_tab:
     view = view.sort_values(by=["Order", "Item_ID"])
     view = view.drop(columns="Order")
 
-    st.subheader("Your catalog")
+    st.subheader("Catalog")
     st.dataframe(view, hide_index=True)
 
+    log_key = catalog_key.replace("_catalog", "_outfit_log")
+    if log_key not in st.session_state:
+        st.session_state[log_key] = pd.DataFrame(load_csv("sample_data/" + log_key + ".csv"),
+                                                 columns=LOG_COLUMNS, dtype="object")
+
+    catalog_rows = st.session_state[catalog_key].fillna("").to_dict("records")
+
+    items_by_category = {}
+    for row in catalog_rows:
+        category = row["Item_Category"]
+        item_id = row["Item_ID"]
+        if category not in items_by_category:
+            items_by_category[category] = []
+        items_by_category[category].append(item_id)
+
+    name_counts = {}
+    for row in catalog_rows:
+        name = row["Item_Color"] + " " + row["Item_Type"]
+        name_counts[name] = name_counts.get(name, 0) + 1
+
+    descriptions = {"": "(none)"}
+    for row in catalog_rows:
+        name = row["Item_Color"] + " " + row["Item_Type"]
+        if name_counts[name] > 1:
+            name = name + " (" + row["Item_ID"] + ")"
+        descriptions[row["Item_ID"]] = name
+
+    names = descriptions.copy()
+    del names[""]
+
+    log_view = st.session_state[log_key].copy()
+    log_view[SLOTS] = log_view[SLOTS].replace(names)
+
+    st.subheader("\n")
+    st.subheader("Outfit Log")
+    st.dataframe(log_view, hide_index=True)
+
+    st.subheader("\n")
+    st.subheader("Log an Outfit")
+    with st.form("Log_Outfit", clear_on_submit=True):
+        outfit_date = st.date_input("Date")
+        picks = {}
+        for slot in ["Top", "Top2", "Bottom", "Belt", "Socks", "Shoes", "Accessory"]:
+            category = slot
+            if slot == "Top2":
+                category = "Top"
+            options = [""] + items_by_category.get(category, [])
+            picks[slot] = st.selectbox(slot, options, format_func=descriptions.get)
+        comment = st.text_input("Comment")
+        submitted = st.form_submit_button("Log Outfit")
+
+        if submitted:
+            missing = []
+            for slot in ["Top", "Bottom", "Belt", "Socks", "Shoes"]:
+                if picks[slot] == "":
+                    missing.append(slot)
+
+            if missing:
+                st.error("Please choose: " + ", ".join(missing))
+            elif picks["Top2"] != "" and picks["Top2"] == picks["Top"]:
+                st.error("Top and Top2 can't be the same item.")
+            else:
+                log = st.session_state[log_key]
+
+                highest = 0
+                for number in log["Outfit_No"]:
+                    if str(number).isdigit() and int(number) > highest:
+                        highest = int(number)
+
+                new_row = {"Outfit_No": str(highest + 1),
+                        "Date": outfit_date.strftime("%m/%d/%Y"),
+                        "Comment": comment}
+                for slot, item_id in picks.items():
+                    new_row[slot] = item_id
+
+                st.session_state[log_key] = pd.concat([log, pd.DataFrame([new_row])], ignore_index=True)
+                st.rerun()
+
+    log_rows = st.session_state[log_key].fillna("").to_dict("records")
+    wears = count_wears(log_rows)
+
+    st.subheader("\n")
+    st.subheader("Wardrobe Analysis")
+    st.subheader("\n")
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Total Outfits Logged", len(log_rows))
+    col2.metric("Distinct Items Worn", len(wears))
+    if wears:
+        top_item = max(wears, key=wears.get)
+        col3.metric("Most Worn Item", descriptions.get(top_item) + " (" + str(wears[top_item]) + " wears)")
+    else:
+        col3.metric("Most Worn Item", "(none)")
+
+    if wears:
+        labels = []
+        counts = []
+        for item_id, count in wears.items():
+            labels.append(descriptions.get(item_id, item_id))
+            counts.append(count)
+        chart_data = pd.DataFrame({"Item": labels, "Wears": counts})
+        st.subheader("\n")
+        st.subheader("Most Worn")
+        st.bar_chart(chart_data, x="Item", y="Wears", horizontal=True, sort="-Wears")
+
+    never_worn = []
+    for row in catalog.fillna("").to_dict("records"):
+        if row["Item_ID"] not in wears and row["Item_ID"] != "":
+            never_worn.append(row["Item_ID"])
+
+    st.subheader("\n")    
+    st.subheader("Never Worn")
+    if never_worn:
+        for item_id in never_worn:
+            st.write(descriptions.get(item_id, item_id))
+    else:
+        st.success("You've worn everything in your catalog!")
+        
+    least_worn = sorted(wears, key=wears.get)[:3]
+    st.subheader("\n")
+    st.subheader("Least Worn")
+    for item_id in least_worn:
+        word = "wear"
+        if wears[item_id] != 1:
+            word = "wears"
+        st.write(descriptions.get(item_id, item_id) + " (" + str(wears[item_id]) + " " + word + ")")
 
 #STYLIST TAB
 with stylist_tab:
