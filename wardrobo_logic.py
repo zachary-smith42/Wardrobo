@@ -148,7 +148,6 @@ def next_item_id(catalog, category):
     return f"{prefix}{highest + 1:02d}"
             
 
-
 #FUNCTION - COUNT WEARS
 def count_wears(outfit_log):
     """Counts item frequency in outfit log."""

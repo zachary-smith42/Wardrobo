@@ -3,13 +3,13 @@
 
 
 #IMPORTS
-from operator import add
-
 import streamlit as st
+
 import pandas as pd
 
-from wardrobo_logic import BASICS, CAPSULES, COLUMNS, LOG_COLUMNS, SLOTS, ITEM_ATTIRES, ITEM_CATEGORIES, ITEM_COLORS, ITEM_PATTERNS, ITEM_TYPES, available_capsules, coming_soon_capsules, load_csv, next_item_id, missing_basics, count_wears
+from wardrobo_logic import BASICS, CAPSULES, COLUMNS, LOG_COLUMNS, SLOTS, ITEM_ATTIRES, LAYER_TOPS, ITEM_CATEGORIES, ITEM_COLORS, ITEM_PATTERNS, ITEM_TYPES, available_capsules, coming_soon_capsules, load_csv, next_item_id, missing_basics, count_wears, generate_outfits
 
+SLOT_LABELS = {"Top2": "Layer"}
 
 #PAGE SETUP
 st.set_page_config(page_title="Wardrobo", page_icon="👔", layout="wide")
@@ -54,22 +54,25 @@ def save_edits(catalog_key, editor_key):
 
 st.title("Wardrobo")
 st.subheader("*your personal Wardrobe Robot*")
-st.markdown("...designed to help you to catalog, analyze, curate, and optimize your wardrobe.")
+st.markdown("Catalog what you own, learn what you actually wear, and get outfit suggestions you can trust.")
+st.caption("New here? Start in **Builder**, then move left to right through the tabs.")
 
 builder_tab, analyst_tab, stylist_tab, tailor_tab = st.tabs(["Builder", "Analyst", "Stylist", "Tailor"])
 
 #BUILDER TAB
 with builder_tab:
     st.header("Wardrobe Builder")
-    st.markdown("A capsule is a collection of versatile clothing items "
-             "that can be easily mixed and matched to create a variety of outfits. To establish your catalog," 
-             " enter your current items, or choose a template to fill.", unsafe_allow_html=True)
+    st.markdown("Every good wardrobe starts with knowing what's in it.")
+    st.markdown("A **capsule** is a small set of versatile pieces that mix and match into many outfits. "
+            "Pick a sample capsule to explore, or choose **Custom** to build your own from scratch.")
     
     left, middle, right = st.columns([1, 1, 1])
     with middle:
-        capsule_name = st.selectbox("Choose a capsule", ["Custom"] + available_capsules())
+        capsule_name = st.selectbox("Choose a capsule", ["Custom"] + available_capsules(),
+                                    help="Sample capsules come pre-filled so you can try every feature right away.")
     st.subheader("Catalog")
-    st.markdown("Add your items to the catalog below. You can add, edit, or delete rows as needed.")
+    st.markdown("Click **+** to add an item, pick its details from the dropdowns, and Wardrobo assigns the ID. "
+                "To remove an item, tick its row and press delete.")
 
     if capsule_name in CAPSULES:
         base = CAPSULES[capsule_name]
@@ -132,16 +135,14 @@ with builder_tab:
                 for category, count in missing.items():
                     st.write("Add "+ str(count) + " more " + category + "(s)")
 
-    st.caption("Coming soon: " + ", ".join(coming_soon_capsules()))
-
-    st.markdown("\n\n\n")
-    st.markdown("Return to top and advance to the Wardrobe Analyst tab...")
+    st.markdown("**Is the Catalog complete?** Head to the **Analyst** tab to start logging what you wear.")
 
 
 #ANALYST TAB
 with analyst_tab:
     st.header("Wardrobe Analyst")
-    st.markdown("Analyze your wardrobe and track your outfits over time.", unsafe_allow_html=True)
+    st.markdown("Your catalog shows what you own. Your outfit log shows what you *actually* wear, "
+                "and that's where the insights will come from.")
 
     category_order = {}
     position = 0
@@ -164,10 +165,15 @@ with analyst_tab:
 
     catalog_rows = st.session_state[catalog_key].fillna("").to_dict("records")
 
+    layer_tops = []
     items_by_category = {}
+
     for row in catalog_rows:
         category = row["Item_Category"]
         item_id = row["Item_ID"]
+        if row["Item_Type"] in LAYER_TOPS:
+            layer_tops.append(row["Item_ID"])
+        
         if category not in items_by_category:
             items_by_category[category] = []
         items_by_category[category].append(item_id)
@@ -192,20 +198,27 @@ with analyst_tab:
 
     st.subheader("\n")
     st.subheader("Outfit Log")
+
+    log_view = log_view.rename(columns=SLOT_LABELS)
     st.dataframe(log_view, hide_index=True)
 
     st.subheader("\n")
     st.subheader("Log an Outfit")
+    st.subheader("\n")
+    st.markdown("Log each outfit as you wear it. Top, Bottom, Belt, Socks and Shoes are required; "
+                "Layer and Accessory are optional.")
+
     with st.form("Log_Outfit", clear_on_submit=True):
         outfit_date = st.date_input("Date")
         picks = {}
-        for slot in ["Top", "Top2", "Bottom", "Belt", "Socks", "Shoes", "Accessory"]:
-            category = slot
+        for slot in SLOTS:            
             if slot == "Top2":
-                category = "Top"
-            options = [""] + items_by_category.get(category, [])
-            picks[slot] = st.selectbox(slot, options, format_func=descriptions.get)
-        comment = st.text_input("Comment")
+                options = [""] + layer_tops
+            else:
+                options = [""] + items_by_category.get(category, [])
+
+            picks[slot] = st.selectbox(SLOT_LABELS.get(slot, slot), options, format_func=descriptions.get)
+        comment = st.text_input("Comment", key="log_comment")
         submitted = st.form_submit_button("Log Outfit")
 
         if submitted:
@@ -217,7 +230,7 @@ with analyst_tab:
             if missing:
                 st.error("Please choose: " + ", ".join(missing))
             elif picks["Top2"] != "" and picks["Top2"] == picks["Top"]:
-                st.error("Top and Top2 can't be the same item.")
+                st.error("Top and Layer can't be the same item.")
             else:
                 log = st.session_state[log_key]
 
@@ -262,7 +275,7 @@ with analyst_tab:
         st.bar_chart(chart_data, x="Item", y="Wears", horizontal=True, sort="-Wears")
 
     never_worn = []
-    for row in catalog.fillna("").to_dict("records"):
+    for row in catalog_rows:
         if row["Item_ID"] not in wears and row["Item_ID"] != "":
             never_worn.append(row["Item_ID"])
 
@@ -273,6 +286,8 @@ with analyst_tab:
             st.write(descriptions.get(item_id, item_id))
     else:
         st.success("You've worn everything in your catalog!")
+
+    st.caption("Items you never reach for are worth a second look: style them differently, or consider letting them go.")
         
     least_worn = sorted(wears, key=wears.get)[:3]
     st.subheader("\n")
@@ -283,20 +298,75 @@ with analyst_tab:
             word = "wears"
         st.write(descriptions.get(item_id, item_id) + " (" + str(wears[item_id]) + " " + word + ")")
 
+    st.caption("The more outfits you log, the smarter your insights and suggestions become.")
+
     st.subheader("\n")
     st.subheader("Phase Summary")
-    st.markdown("Based on your outfit history, INSERT PLUG/PLAY SENTENCE")
+    st.markdown("You've logged " + str(len(log_rows)) + " outfits and worn " + str(len(wears)) + " of your "
+                + str(len(catalog_rows)) + " items. " + descriptions.get(top_item, "") + " is your go-to piece.")
     st.subheader("\n")
-    st.markdown("Return to top and advance to the Wardrobe Stylist tab...")
+    st.markdown("**Want ideas?** Head to the **Stylist** tab for outfit suggestions built from your own habits.")
 
 #STYLIST TAB
 with stylist_tab:
     st.header("Wardrobe Stylist")
+    st.markdown("Wardrobo builds outfits around the tops you wear most, following color and pairing rules "
+                "so every piece works together.")
+    st.caption("Approve the outfits you love to save them as Go-Tos. Your comments help you remember why.")
 
-    number = st.slider("How many outfits?", 1, 7, 3)
+    number = st.slider("How many outfits?", 1, 7, 3, help="Wardrobo suggests one outfit per frequently worn top,"
+                       " so more history means more options.")
 
+    if st.button("Suggest outfits"):
+        st.session_state["suggestions"] = generate_outfits(catalog_rows, wears, number)
+
+    suggestions = st.session_state.get("suggestions", [])
+
+    if "suggestions" in st.session_state and not suggestions:
+        st.info("Log more outfits to get suggestions")
+
+    for outfit_number, outfit in enumerate(suggestions, start=1):
+
+        status = outfit.get("Status", "")
+        mark = ""
+        if status == "Yes":
+            mark = "✅ "
+        elif status == "No":
+            mark = "❌ "
+
+        with st.expander(mark + "Outfit " + str(outfit_number) + ": " + descriptions.get(outfit["Top"], ), 
+                         expanded=(outfit_number == 1)):
+
+            feedback_key = catalog_key.replace("_catalog", "_feedback")
+            if feedback_key not in st.session_state:
+                st.session_state[feedback_key] = pd.DataFrame(columns=SLOTS + ["Approved", "Comment"], dtype="object")
+            
+            for slot in SLOTS:
+                item_id = outfit[slot]
+                if item_id != "":
+                    st.write(SLOT_LABELS.get(slot, slot) + ": " + descriptions.get(item_id, item_id))
+            
+            if status == "":
+                comment = st.text_input("Comment", key="comment_" + str(outfit_number))
+                left, approve_col, reject_col, right = st.columns([3, 1, 1, 3])
+                decision = ""
+                if approve_col.button("Approve", key="approve_" + str(outfit_number)):
+                    decision = "Yes"
+                if reject_col.button("Reject", key="reject_" + str(outfit_number)):
+                    decision = "No"
+                if decision != "":
+                    new_row = dict(outfit)
+                    new_row["Approved"] = decision
+                    new_row["Comment"] = comment
+                    st.session_state[feedback_key] = pd.concat([st.session_state[feedback_key],
+                                                            pd.DataFrame([new_row])], ignore_index=True)
+                    outfit["Status"] = decision
+                    st.rerun()
+                else:
+                    st.write("Approved" if status == "Yes" else "Rejected")
 
 #TAILOR TAB
 with tailor_tab:
     st.header("Wardrobe Tailor")
-    st.info("Coming soon")
+    st.markdown("**Coming with Wardrobo+:** sizes and fit, laundry tracking, care instructions, cost per wear, "
+                "and smart suggestions for what to add next.")
