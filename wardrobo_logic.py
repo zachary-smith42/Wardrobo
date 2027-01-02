@@ -9,11 +9,11 @@ import csv
 #ATTRIBUTES, CONSTANTS, AND NAMING CONVENTIONS
 COLUMNS = ["Item_Attire", "Item_ID", "Item_Category", "Item_Type", "Item_Color", "Item_Pattern", "Item_Brand"]
 
-LOG_COLUMNS = ["Outfit_No","Date", "Top", "Top2", "Bottom", "Socks", "Shoes", "Accessory 1", "Accessory 2", "Accessory 3", "Comment"]
+LOG_COLUMNS = ["Outfit_No","Date", "Top", "Top2", "Bottom", "Socks", "Shoes", "Accessory1", "Accessory2", "Accessory3", "Comment"]
 
-SLOTS = ["Top", "Top2", "Bottom", "Belt", "Socks", "Shoes", "Accessory"]
+SLOTS = ["Top", "Top2", "Bottom", "Socks", "Shoes", "Accessory1", "Accessory2", "Accessory3"]
 
-SLOT_LABELS = {"Top2": "Layer"}
+SLOT_LABELS = {"Top2": "Layer", "Accessory1": "Accessory 1", "Accessory2": "Accessory 2", "Accessory3": "Accessory 3"}
 
 ITEM_ATTIRES = ["Active", "Business", "Casual", "Lounge", "Formal"]
 
@@ -177,8 +177,8 @@ def item_match(piece_a, piece_b):
     if (type_a, type_b) in CLASHING_ITEMS or (type_b, type_a) in CLASHING_ITEMS:                                  
         return False
 
-    if ((piece_a["Item_Category"] == "Belt" and piece_b["Item_Category"] == "Shoes") or                           
-       (piece_a["Item_Category"] == "Shoes" and piece_b["Item_Category"] == "Belt")):
+    if (("Belt" in piece_a["Item_Type"] and piece_b["Item_Category"] == "Shoes") or                           
+       (piece_a["Item_Category"] == "Shoes" and "Belt" in piece_b["Item_Type"])):
         return color_a == color_b
 
     if (color_a, color_b) in CLASHING_COLORS or (color_b, color_a) in CLASHING_COLORS:                            
@@ -232,10 +232,11 @@ def build_outfit(top_id, catalog, wears, previous_bottom=""):
     outfit = {"Top": top_id,
               "Top2": "",
               "Bottom":"",
-              "Belt":"",
               "Socks":"",
               "Shoes":"",
-              "Accessory":""}
+              "Accessory1":"",
+              "Accessory2":"",
+              "Accessory3":""}
     
     top = find_piece(catalog, top_id)
     
@@ -244,9 +245,12 @@ def build_outfit(top_id, catalog, wears, previous_bottom=""):
     
     chosen = [top]
     
-    for component in ["Bottom","Belt","Shoes","Socks","Top2","Accessory"]:
+    for component in ["Bottom","Shoes","Socks","Top2","Accessory1","Accessory2","Accessory3"]:
         
         category = component
+
+        if component in ["Accessory1", "Accessory2", "Accessory3"]:
+            category = "Accessory"
         
         if component == "Top2":
             category = "Top"

@@ -161,7 +161,7 @@ with builder_tab:
                 for category, count in missing.items():
                     st.write("Add "+ str(count) + " more " + category + "(s)")
 
-    st.markdown("**Is the Catalog complete?** Head to the **Analyst** tab to start logging what you wear.")
+    st.markdown("**Is the Catalog complete?** Head to the **Analyst** tab to start recording what you wear.")
 
 
 #ANALYST TAB
@@ -313,7 +313,6 @@ with analyst_tab:
     else:
         st.success("You've worn everything in your catalog!")
 
-    st.caption("Items you never reach for are worth a second look: style them differently, or consider letting them go.")
         
     least_worn = sorted(wears, key=wears.get)[:3]
     st.write("")
@@ -323,8 +322,6 @@ with analyst_tab:
         if wears[item_id] != 1:
             word = "wears"
         st.write(descriptions.get(item_id, item_id) + " (" + str(wears[item_id]) + " " + word + ")")
-
-    st.caption("The more outfits you log, the smarter your insights and suggestions become.")
 
     st.write("")
     st.subheader("Phase Summary")
@@ -357,6 +354,10 @@ with analyst_tab:
     else:
         st.markdown("Log a few outfits above, and your summary will appear here. "
                     "The more outfits you log, the smarter your insights and suggestions become.")
+
+    st.write("")
+    st.markdown("You can continue to add entries to the Outfit Log and refresh the app to see updated insights."
+                "If you are ready to continue, head to the **Stylist** tab to get outfit recommendations.")
 
 #STYLIST TAB
 with stylist_tab:
@@ -405,14 +406,14 @@ with stylist_tab:
                     decision = "Yes"
                 if reject_col.button("Reject", key="reject_" + str(outfit_number)):
                     decision = "No"
-            if decision != "":
-                new_row = dict(outfit)
-                new_row["Approved"] = decision
-                new_row["Comment"] = comment
-                st.session_state[feedback_key] = pd.concat([st.session_state[feedback_key],
-                                                        pd.DataFrame([new_row])], ignore_index=True)
-                outfit["Status"] = decision
-                st.rerun()
+                if decision != "":
+                    new_row = dict(outfit)
+                    new_row["Approved"] = decision
+                    new_row["Comment"] = comment
+                    st.session_state[feedback_key] = pd.concat([st.session_state[feedback_key],
+                                                                pd.DataFrame([new_row])], ignore_index=True)
+                    outfit["Status"] = decision
+                    st.rerun()
             else:
                 st.write("Approved" if status == "Yes" else "Rejected")
 
