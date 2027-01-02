@@ -23,7 +23,7 @@ ITEM_TYPES = {
     "Top": ["Dress Shirt", "Oxford Shirt", "Button-Down Shirt", "Flannel Shirt", "Camp Shirt", "Polo Shirt",
             "T-Shirt", "Henley", "Tank Top", "Camisole", "Blouse", "Dress Top", "Bodysuit",
             "Crop Top", "Turtleneck", "Sweater", "Cardigan", "Sweater Vest", "Vest", "Waistcoat",
-            "Hoodie", "Sweatshirt", "Sport Coat", "Blazer", "Suit Jacket", "Tuxedo Jacket",
+            "Hoodie", "Sweatshirt", "Querter-Zip", "Sport Coat", "Blazer", "Suit Jacket", "Tuxedo Jacket",
             "Athletic Top", "Sports Bra"],
     "Bottom": ["Dress Trousers", "Suit Trousers", "Tuxedo Trousers", "Chinos", "Jeans", "Corduroys",
                "Cargo Pants", "Wide-Leg Pants", "Capris", "Leggings", "Joggers", "Shorts", "Athletic Shorts", 
@@ -59,11 +59,11 @@ CAPSULES = {"Male": "male", "Female": "female", "Superman": "superman"}
 NEUTRALS = ["White","Cream","Grey","Charcoal Grey","Black","Navy Blue","Light Blue","Tan","Dark Tan","Brown",
             "Khaki", "Beige"]
 
-BASE_TOPS = ["Dress Shirt", "Oxford Shirt", "Polo", "T-Shirt", "Henley", "Tank Top",
-             "Blouse", "Dress Top", "Camisole", "Sweater"]
+BASE_TOPS = ["Dress Shirt", "Oxford Shirt", "Polo Shirt", "T-Shirt", "Henley", "Tank Top",
+             "Blouse", "Dress Top", "Camisole"]
 
 LAYER_TOPS = ["Sweater", "Cardigan", "Hoodie", "Quarter-Zip", "Sport Coat",
-              "Suit Jacket", "Blazer", "Vest"]
+              "Suit Jacket", "Blazer", "Sweater", "Vest", "Sweater Vest", "Waistcoat", "Tuxedo Jacket"]
 
 CLASHING_ITEMS = [("Suit Jacket", "Dress Trousers"),("Suit Jacket", "Chinos"),("Sport Coat", "Suit Trousers"),
                   ("Suit Jacket", "Skirt"),("Sweater", "Sweater"),("Suit Jacket", "Jeans"),("Suit Jacket", "Shorts"),
@@ -74,8 +74,7 @@ CLASHING_COLORS = [("Brown","Black"),("Cream","Yellow")]
 
 BASICS = {"Business": {"Top": 4, "Bottom": 2, "Socks": 3, "Shoes": 1}}
 
-GOTO_COLUMNS = ["goto_no","Top","Top2","Bottom","Belt",
-                "Socks","Shoes","Accessory"]
+GOTO_COLUMNS = ["goto_no"] + SLOTS
 
 FEEDBACK_COLUMNS = ["goto_no","Approved","Comment"]
 
@@ -106,7 +105,7 @@ LAUNDRY_STATUSES = ["Clean", "Worn", "In Hamper", "Washing", "At Cleaner"]
 
 ITEM_CONDITIONS = ["New", "Good", "Worn", "Needs Repair", "Retire"]
 
-WEARS_PER_WASH = {"Top": 1, "Bottom": 3, "Dress": 1, "Coat": None, "Belt": None,
+WEARS_PER_WASH = {"Top": 1, "Bottom": 3, "Dress": 1, "Coat": None,
                   "Socks": 1, "Shoes": None, "Accessory": None, "Hat": None}
 
 #FUNCTIONS
@@ -149,7 +148,7 @@ def next_item_id(catalog, category):
                 number = int(digits)
                 if number > highest:
                     highest = number
-    return f"{prefix}{highest + 1:02d}"
+    return prefix + str(highest + 1).zfill(2).zfill(2)
             
 
 #FUNCTION - COUNT WEARS
@@ -267,17 +266,28 @@ def build_outfit(top_id, catalog, wears, previous_bottom=""):
             
             if component == "Bottom" and item_id == previous_bottom:
                 continue
-            if component == "Accessory" and wears.get(item_id, 0) < ACCESSORY_MINIMUM:
+            if category == "Accessory" and wears.get(item_id, 0) < ACCESSORY_MINIMUM:
                 continue
             if component == "Top2" and piece["Item_Type"] not in LAYER_TOPS:
                 continue
+            if "Belt" in piece["Item_Type"]:
+                has_belt = False
+                for assembly in chosen:
+                    if "Belt" in assembly["Item_Type"]:
+                        has_belt = True
+                if has_belt:
+                    continue
+
+
+
+
             
             if match_gate(piece, chosen):
                 outfit[component] = item_id
                 chosen.append(piece)
                 break
         
-        if component in ["Bottom","Belt","Shoes","Socks"] and outfit[component] == "":
+        if component in ["Bottom","Shoes","Socks"] and outfit[component] == "":
             return None
     
     return outfit
