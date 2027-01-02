@@ -4,12 +4,8 @@
 
 #IMPORTS
 import streamlit as st
-
 import pandas as pd
-
-from wardrobo_logic import BASICS, CAPSULES, COLUMNS, LOG_COLUMNS, SLOTS, ITEM_ATTIRES, LAYER_TOPS, ITEM_CATEGORIES, ITEM_COLORS, ITEM_PATTERNS, ITEM_TYPES, available_capsules, coming_soon_capsules, load_csv, next_item_id, missing_basics, count_wears, generate_outfits
-
-SLOT_LABELS = {"Top2": "Layer"}
+from wardrobo_logic import BASICS, CAPSULES, COLUMNS, LOG_COLUMNS, SLOTS, SLOT_LABELS, ITEM_ATTIRES, LAYER_TOPS, ITEM_CATEGORIES, ITEM_COLORS, ITEM_PATTERNS, ITEM_TYPES, available_capsules, coming_soon_capsules, load_csv, next_item_id, missing_basics, count_wears, generate_outfits
 
 #PAGE SETUP
 st.set_page_config(page_title="Wardrobo", page_icon="👔", layout="wide")
@@ -23,6 +19,7 @@ h1, h2, h3 { text-align: center; }
 [data-testid="stMetricLabel"], [data-testid="stMetricValue"] { display: flex; justify-content: center; }
 [data-testid="stMetricLabel"] p { font-size: 1.6rem; }
 [data-testid="stMetricValue"] { font-size: 1.2rem; }
+[data-testid="stFullScreenFrame"]:has([data-testid="stImage"]) { display: flex; justify-content: center; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -52,9 +49,22 @@ def save_edits(catalog_key, editor_key):
     st.session_state[catalog_key + "_version"] += 1
 
 
-st.title("Wardrobo")
-st.subheader("*your personal Wardrobe Robot*")
-st.markdown("Catalog what you own, learn what you actually wear, and get outfit suggestions you can trust.")
+#FUNCTION - FIT COLUMNS
+def fit_columns(table, cap=220):
+    """Return column settings sized to each column's longest, with a cap"""
+    settings = {}
+    for column in table.columns:
+        longest = len(str(column))
+        for value in table[column].fillna(""):
+            longest = max(longest, len(str(value)))
+        width = min(longest * 7 + 20, cap)
+        settings[column] = st.column_config.TextColumn(width=width)
+    return settings
+
+st.image("assets/wardrobo_logo.svg", width=220)
+st.title("Wardrobo", anchor=False)
+st.markdown("*Your personal wardrobe robot.*")
+st.markdown("Catalog what you own, record what you wear, and optimize your wardrobe to it's full potential!")
 st.caption("New here? Start in **Builder**, then move left to right through the tabs.")
 
 builder_tab, analyst_tab, stylist_tab, tailor_tab = st.tabs(["Builder", "Analyst", "Stylist", "Tailor"])
@@ -62,9 +72,25 @@ builder_tab, analyst_tab, stylist_tab, tailor_tab = st.tabs(["Builder", "Analyst
 #BUILDER TAB
 with builder_tab:
     st.header("Wardrobe Builder")
-    st.markdown("Every good wardrobe starts with knowing what's in it.")
-    st.markdown("A **capsule** is a small set of versatile pieces that mix and match into many outfits. "
-            "Pick a sample capsule to explore, or choose **Custom** to build your own from scratch.")
+    st.markdown("The best wardrobes aren't the biggest. They're the most **versatile**, "
+                "where most pieces work with most other pieces.")
+    st.write("")
+    st.markdown("A **capsule wardrobe** is a small set of versatile pieces that mix and match into many outfits. "
+                "Pick a sample capsule to explore, or choose **Custom** to build your own from scratch.")
+
+    with st.expander("Why variety matters"):
+        st.markdown("**Combinations multiply.** 5 tops, 3 bottoms and 2 pairs of shoes make up to 30 outfits. "
+                    "Add one more bottom, and that jumps to 40. Each new piece that works with the others "
+                    "adds many outfits, not just one.")
+        st.markdown("**Neutrals** are the foundation. White, grey, navy, tan and black go with almost anything. "
+                    "Build most of your wardrobe from them, then add a few colors you love as accents.")
+        st.markdown("Mix in **patterns** and **fabrics**, but not too many. For example, a striped shirt or a checked"
+                    "pair of trousers adds an exciting flair as long as the rest of the outfit stays simple.")
+        st.markdown("**Layers** stretch everything further. For example, a sweater can turn one outfit into two, "
+                    "and carries your wardrobe across **seasons**.")
+        st.markdown("**Cover the basics.** Every outfit needs a top, a bottom, socks and shoes. A gap in one category"
+                    "limits every outfit you can build. The more varied and complete your catalog, the more outfits"
+                    "Wardrobo's **Stylist** can build for you.")
     
     left, middle, right = st.columns([1, 1, 1])
     with middle:
@@ -156,7 +182,7 @@ with analyst_tab:
     view = view.drop(columns="Order")
 
     st.subheader("Catalog")
-    st.dataframe(view, hide_index=True)
+    st.dataframe(view, hide_index=True, column_config=fit_columns(view))
 
     log_key = catalog_key.replace("_catalog", "_outfit_log")
     if log_key not in st.session_state:
@@ -196,15 +222,20 @@ with analyst_tab:
     log_view = st.session_state[log_key].copy()
     log_view[SLOTS] = log_view[SLOTS].replace(names)
 
-    st.subheader("\n")
+    st.write("")
     st.subheader("Outfit Log")
 
     log_view = log_view.rename(columns=SLOT_LABELS)
-    st.dataframe(log_view, hide_index=True)
+    log_columns = {"Outfit_No": st.column_config.TextColumn("No.", width=45),
+                   "Date": st.column_config.TextColumn(width=95)}
+    for slot in SLOTS:
+        label = SLOT_LABELS.get(slot, slot)
+        log_columns[label] = st.column_config.TextColumn(width=190)
 
-    st.subheader("\n")
-    st.subheader("Log an Outfit")
-    st.subheader("\n")
+    st.dataframe(log_view, hide_index=True, column_config=fit_columns(log_view), width="content")
+
+    st.write("")
+    st.subheader("Enter an Outfit")
     st.markdown("Log each outfit as you wear it. Top, Bottom, Belt, Socks and Shoes are required; "
                 "Layer and Accessory are optional.")
 
@@ -215,7 +246,7 @@ with analyst_tab:
             if slot == "Top2":
                 options = [""] + layer_tops
             else:
-                options = [""] + items_by_category.get(category, [])
+                options = [""] + items_by_category.get(slot, [])
 
             picks[slot] = st.selectbox(SLOT_LABELS.get(slot, slot), options, format_func=descriptions.get)
         comment = st.text_input("Comment", key="log_comment")
@@ -251,35 +282,30 @@ with analyst_tab:
     log_rows = st.session_state[log_key].fillna("").to_dict("records")
     wears = count_wears(log_rows)
 
-    st.subheader("\n")
+    st.write("")
     st.subheader("Wardrobe Analysis")
-    st.subheader("\n")
+    st.write("")
     col1, col2, col3 = st.columns(3)
     col1.metric("Total Outfits Logged", len(log_rows))
     col2.metric("Distinct Items Worn", len(wears))
-    if wears:
-        top_item = max(wears, key=wears.get)
-        col3.metric("Most Worn Item", descriptions.get(top_item) + " (" + str(wears[top_item]) + " wears)")
-    else:
-        col3.metric("Most Worn Item", "(none)")
 
     if wears:
-        labels = []
-        counts = []
+        highest = max(wears.values())
+        top_items = []
         for item_id, count in wears.items():
-            labels.append(descriptions.get(item_id, item_id))
-            counts.append(count)
-        chart_data = pd.DataFrame({"Item": labels, "Wears": counts})
-        st.subheader("\n")
-        st.subheader("Most Worn")
-        st.bar_chart(chart_data, x="Item", y="Wears", horizontal=True, sort="-Wears")
+            if count == highest:
+                top_items.append(descriptions.get(item_id, item_id))
+        top_text = " & ".join(top_items)
+        col3.metric("Most Worn Item", top_text + " (" + str(highest) + " wears)")
+    else:
+        col3.metric("Most Worn Item", "(none)")
 
     never_worn = []
     for row in catalog_rows:
         if row["Item_ID"] not in wears and row["Item_ID"] != "":
             never_worn.append(row["Item_ID"])
 
-    st.subheader("\n")    
+    st.write("")   
     st.subheader("Never Worn")
     if never_worn:
         for item_id in never_worn:
@@ -290,7 +316,7 @@ with analyst_tab:
     st.caption("Items you never reach for are worth a second look: style them differently, or consider letting them go.")
         
     least_worn = sorted(wears, key=wears.get)[:3]
-    st.subheader("\n")
+    st.write("")
     st.subheader("Least Worn")
     for item_id in least_worn:
         word = "wear"
@@ -300,12 +326,37 @@ with analyst_tab:
 
     st.caption("The more outfits you log, the smarter your insights and suggestions become.")
 
-    st.subheader("\n")
+    st.write("")
     st.subheader("Phase Summary")
-    st.markdown("You've logged " + str(len(log_rows)) + " outfits and worn " + str(len(wears)) + " of your "
-                + str(len(catalog_rows)) + " items. " + descriptions.get(top_item, "") + " is your go-to piece.")
-    st.subheader("\n")
-    st.markdown("**Want ideas?** Head to the **Stylist** tab for outfit suggestions built from your own habits.")
+    if wears:
+        coverage = round(len(wears) / len(catalog_rows) * 100)
+
+        least_names = []
+        for item_id in least_worn:
+            least_names.append(descriptions.get(item_id, item_id))
+
+        if len(top_items) > 1:
+            go_to_sentence = "Your go-to pieces are the **" + top_text + "**, each worn " + str(highest) + " times. "
+        else:
+            go_to_sentence = "Your go-to piece is the **" + top_text + "**, worn " + str(highest) + " times. "
+
+        summary = ("You've logged **" + str(len(log_rows)) + " outfits**, wearing **" + str(len(wears))
+                   + " of your " + str(len(catalog_rows)) + " items** (" + str(coverage) + "% of your catalog). "
+                   + go_to_sentence)
+
+        summary = summary + "Your least-worn pieces are the " + ", ".join(least_names) + ". "
+
+        if never_worn:
+            summary = (summary + str(len(never_worn)) + " items haven't been worn yet. Pieces you never reach for "
+                       + "are worth a second look: try styling them differently, or consider letting them go. ")
+        else:
+            summary = summary + "You've worn everything in your catalog. Nice work! "
+
+        summary = summary + "The more outfits you log, the smarter your insights and suggestions become."
+        st.markdown(summary)
+    else:
+        st.markdown("Log a few outfits above, and your summary will appear here. "
+                    "The more outfits you log, the smarter your insights and suggestions become.")
 
 #STYLIST TAB
 with stylist_tab:
@@ -354,16 +405,16 @@ with stylist_tab:
                     decision = "Yes"
                 if reject_col.button("Reject", key="reject_" + str(outfit_number)):
                     decision = "No"
-                if decision != "":
-                    new_row = dict(outfit)
-                    new_row["Approved"] = decision
-                    new_row["Comment"] = comment
-                    st.session_state[feedback_key] = pd.concat([st.session_state[feedback_key],
-                                                            pd.DataFrame([new_row])], ignore_index=True)
-                    outfit["Status"] = decision
-                    st.rerun()
-                else:
-                    st.write("Approved" if status == "Yes" else "Rejected")
+            if decision != "":
+                new_row = dict(outfit)
+                new_row["Approved"] = decision
+                new_row["Comment"] = comment
+                st.session_state[feedback_key] = pd.concat([st.session_state[feedback_key],
+                                                        pd.DataFrame([new_row])], ignore_index=True)
+                outfit["Status"] = decision
+                st.rerun()
+            else:
+                st.write("Approved" if status == "Yes" else "Rejected")
 
 #TAILOR TAB
 with tailor_tab:

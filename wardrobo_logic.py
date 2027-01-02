@@ -9,27 +9,40 @@ import csv
 #ATTRIBUTES, CONSTANTS, AND NAMING CONVENTIONS
 COLUMNS = ["Item_Attire", "Item_ID", "Item_Category", "Item_Type", "Item_Color", "Item_Pattern", "Item_Brand"]
 
-LOG_COLUMNS = ["Outfit_No","Date", "Top", "Top2", "Bottom", "Belt", "Socks", "Shoes", "Accessory","Comment"]
+LOG_COLUMNS = ["Outfit_No","Date", "Top", "Top2", "Bottom", "Socks", "Shoes", "Accessory 1", "Accessory 2", "Accessory 3", "Comment"]
 
 SLOTS = ["Top", "Top2", "Bottom", "Belt", "Socks", "Shoes", "Accessory"]
 
+SLOT_LABELS = {"Top2": "Layer"}
+
 ITEM_ATTIRES = ["Active", "Business", "Casual", "Lounge", "Formal"]
 
-ITEM_CATEGORIES = ["Top", "Bottom", "Dress", "Coat", "Belt", "Socks", "Shoes", "Accessory", "Hat"]
+ITEM_CATEGORIES = ["Top", "Bottom", "Dress", "Coat", "Socks", "Shoes", "Accessory", "Hat"]
 
-ITEM_TYPES = {"Top": ["Dress Shirt", "Oxford Shirt", "Polo", "T-Shirt", "Henley", "Tank Top", "Blouse",
-                      "Dress Top", "Camisole", "Sweater", "Cardigan", "Hoodie", "Quarter-Zip", "Sport Coat",
-                      "Suit Jacket", "Blazer", "Vest"],
-              "Bottom": ["Suit Trousers", "Dress Trousers", "Chinos", "Jeans", "Shorts",
-                         "Skirt", "Leggings", "Joggers", "Athletic Shorts"],
-              "Dress": ["Dress", "Sheath Dress", "Wrap Dress", "Jumpsuit"],
-              "Coat": ["Overcoat", "Trench Coat", "Rain Jacket", "Puffer", "Denim Jacket", "Fleece"],
-              "Belt": ["Dress Belt", "Casual Belt"],
-              "Socks": ["Dress Socks", "Athletic Socks", "No-Show Socks", "Tights"],
-              "Shoes": ["Dress Shoes", "Loafers", "Boots", "Sneakers", "Running Shoes",
-                        "Heels", "Flats", "Sandals"],
-              "Accessory": ["Necktie", "Bow Tie", "Scarf", "Watch", "Jewelry", "Bag"],
-              "Hat": ["Cap", "Beanie", "Sun Hat"]}
+ITEM_TYPES = {
+    "Top": ["Dress Shirt", "Oxford Shirt", "Button-Down Shirt", "Flannel Shirt", "Camp Shirt", "Polo Shirt",
+            "T-Shirt", "Henley", "Tank Top", "Camisole", "Blouse", "Dress Top", "Bodysuit",
+            "Crop Top", "Turtleneck", "Sweater", "Cardigan", "Sweater Vest", "Vest", "Waistcoat",
+            "Hoodie", "Sweatshirt", "Sport Coat", "Blazer", "Suit Jacket", "Tuxedo Jacket",
+            "Athletic Top", "Sports Bra"],
+    "Bottom": ["Dress Trousers", "Suit Trousers", "Tuxedo Trousers", "Chinos", "Jeans", "Corduroys",
+               "Cargo Pants", "Wide-Leg Pants", "Capris", "Leggings", "Joggers", "Shorts", "Athletic Shorts", 
+               "Skirt", "Mini Skirt", "Pencil Skirt", "Midi Skirt"],
+    "Dress": ["Sheath Dress", "Shift Dress", "Wrap Dress", "A-Line Dress", "Shirt Dress", "Sweater Dress",
+              "Sundress", "Midi Dress", "Maxi Dress", "Cocktail Dress", "Jumpsuit",
+              "Romper", "Overalls"],
+    "Coat": ["Overcoat", "Trench Coat", "Peacoat", "Parka", "Puffer Jacket", "Rain Jacket", "Windbreaker",
+             "Denim Jacket", "Leather Jacket", "Bomber Jacket", "Field Jacket", "Fleece", "Softshell Jacket"],
+    "Socks": ["Dress Socks", "Casual Socks", "Athletic Socks", "No-Show Socks", "Wool Socks",
+              "Knee-High Socks", "Tights", "Pantyhose", "Stockings"],
+    "Shoes": ["Dress Shoes", "Oxfords", "Derbies", "Loafers", "Monk Straps", "Boat Shoes", "Chelsea Boots",
+              "Chukka Boots", "Ankle Boots", "Knee-High Boots", "Work Boots", "Hiking Boots", "Rain Boots",
+              "Sneakers", "Running Shoes", "Athletic Shoes", "Pumps", "Heels", "Flats", "Mules", "Wedges",
+              "Sandals"],
+    "Accessory": ["Dress Belt", "Casual Belt", "Necktie", "Bow Tie", "Scarf", "Gloves", "Watch", "Sunglasses", 
+                  "Necklace", "Earrings", "Bracelet", "Ring", "Hair Accessory", "Ascot", "Neck Scarf"],
+    "Hat": ["Baseball Cap", "Beanie", "Sun Hat","Beret"],
+}
 
 ITEM_COLORS = ["White", "Black", "Grey", "Navy Blue", "Blue", "Red", "Burgundy", "Maroon", "Pink", "Coral",
                "Orange", "Yellow", "Mustard", "Gold", "Green", "Olive Green", "Dark Green", "Mint", "Teal",
@@ -39,16 +52,7 @@ ITEM_COLORS = ["White", "Black", "Grey", "Navy Blue", "Blue", "Red", "Burgundy",
 ITEM_PATTERNS = ["Solid", "Striped", "Pinstripe", "Checked", "Plaid", "Polka Dot", "Floral", "Chaotic",
                  "Graphic", "Other"]                                             
 
-CAPSULES = {"Male Business": "male_business",                                                             
-            "Female Business": "female_business",
-            "Male Active": None,                                                                          
-            "Female Active": None,                                                                        
-            "Male Casual": None,                                                                          
-            "Female Casual": None,
-            "Male Lounge": None,
-            "Female Lounge": None,
-            "Male Formal": None,
-            "Female Formal": None}                                                                        
+CAPSULES = {"Male": "male", "Female": "female", "Superman": "superman"}                                                                        
 
 
 #PHASE 3 CONSTANTS, THRESHOLDS, AND RULES
@@ -68,7 +72,7 @@ CLASHING_ITEMS = [("Suit Jacket", "Dress Trousers"),("Suit Jacket", "Chinos"),("
 
 CLASHING_COLORS = [("Brown","Black"),("Cream","Yellow")]
 
-BASICS = {"Business": {"Top": 4, "Bottom": 2, "Belt": 1, "Socks": 3, "Shoes": 1}}
+BASICS = {"Business": {"Top": 4, "Bottom": 2, "Socks": 3, "Shoes": 1}}
 
 GOTO_COLUMNS = ["goto_no","Top","Top2","Bottom","Belt",
                 "Socks","Shoes","Accessory"]
